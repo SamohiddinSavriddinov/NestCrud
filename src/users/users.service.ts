@@ -1,4 +1,4 @@
-import { Injectable } from "@nestjs/common";
+import { Injectable, NotFoundException } from "@nestjs/common";
 
 @Injectable()
 export class UserService {
@@ -8,13 +8,17 @@ export class UserService {
     { id: 3, name: "Alijon", age: 10 },
   ];
 
-  getOneUser(id : number){
-    let user = this.users.find(user => user.id === Number(id))
+  getOneUser(id: number) {
+    const user = this.users.find((user) => user.id === id);
+
+    if (!user) {
+      throw new NotFoundException("User not found");
+    }
 
     return {
-        success: true,
-        data: user
-    }
+      success: true,
+      data: user,
+    };
   }
 
   getUsers() {
@@ -22,23 +26,47 @@ export class UserService {
   }
 
   createUser(data: { name: string; age: number }) {
-    let newUser = {
+    const newUser = {
       id: this.users.length ? this.users[this.users.length - 1].id + 1 : 1,
       ...data,
     };
+
     this.users.push(newUser);
+
     return {
       success: true,
       message: "User added",
     };
   }
 
-  deleteUser(userId : number) {
-    this.users = this.users.filter(user => user.id != userId)
+  updateUser(id: number, data: { name?: string; age?: number }) {
+    let user = this.users.find((user) => user.id === id);
+
+    if (!user) {
+      throw new NotFoundException("User not found");
+    }
+
+    Object.assign(user, data);
 
     return {
-        success : true,
-        message: 'User deleted'
+      success: true,
+      message: "User updated",
+      data: user,
+    };
+  }
+
+  deleteUser(userId: number) {
+    const user = this.users.find((user) => user.id === userId);
+
+    if (!user) {
+      throw new NotFoundException("User not found");
     }
+
+    this.users = this.users.filter((user) => user.id !== userId);
+
+    return {
+      success: true,
+      message: "User deleted",
+    };
   }
 }
